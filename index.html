@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xiangqi</title>
+<meta name="claude:search" content="Chinese chess (xiangqi) played in the browser against a computer opponent. Tap a piece to see its legal moves and tap a dot to move. Pieces the computer can take turn red, and turn yellow when they are protected. Wooden board with ivory discs on a deep red lacquer ground.">
+<meta name="description" content="Play Chinese chess (xiangqi) against the computer. Pieces in danger turn red, protected ones yellow. Free, no ads, no tracking.">
+<meta name="theme-color" content="#5b100d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<header class="top">
+  <h1><span class="zh">象棋</span> Xiangqi</h1>
+  <p class="sub">Chinese chess against the computer</p>
+</header>
+
+<main class="layout">
+  <section class="play">
+    <div class="status" id="status" role="status" aria-live="polite">Your move</div>
+    <div class="board" id="board" aria-label="Xiangqi board">
+      <svg class="lines" viewBox="0 0 900 1000" aria-hidden="true" id="lines"></svg>
+      <div class="pieces" id="pieces"></div>
+      <div class="result" id="result" hidden>
+        <div class="card">
+          <p class="big" id="resultTitle"></p>
+          <p id="resultWhy"></p>
+          <button id="resultNew" class="primary">New game</button>
+          <p class="small">Tap outside this card to see the board.</p>
+        </div>
+      </div>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot red"></i>Can be taken</span>
+      <span><i class="dot yellow"></i>Can be taken, but protected</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <button id="undo">Undo</button>
+      <button id="newGame" class="primary">New game</button>
+    </div>
+
+    <fieldset>
+      <legend>Computer strength</legend>
+      <div class="seg" id="levels"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>You play</legend>
+      <div class="seg" id="sides">
+        <button data-side="0">Red (first)</button>
+        <button data-side="1">Black</button>
+      </div>
+    </fieldset>
+
+    <label class="toggle">
+      <input type="checkbox" id="showAi">
+      <span>Also colour the computer's pieces</span>
+    </label>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Tap one of your pieces to see where it can go, then tap a dot. The computer answers on its own.</p>
+      <p>After every move, your pieces the computer could take turn <b class="t-red">red</b>. If you could take back on that square every way it might capture, the piece turns <b class="t-yellow">yellow</b> instead. A general in check is red. Protected doesn't always mean safe: losing a chariot for a soldier is still a bad trade.</p>
+      <p>Rules follow the usual Asian rules as XiangQi Wizard Light plays them: checkmate or no legal move loses, and endlessly checking loses for the side that keeps checking.</p>
+    </details>
+
+    <footer class="foot">
+      <p><b>Zero Studio</b> · Nothing to pay. Nothing to hide. No ads, no tracking: your game is saved only in this browser.</p>
+      <p>Computer opponent: <a href="https://github.com/xqbase/xqwlight">XiangQi Wizard Light</a> by Morning Yellow. Piece font: Noto Serif TC (SIL Open Font License). This game is free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a>. <a href="https://github.com/gggggnever-cmd/xiangqi">Source code</a></p>
+    </footer>
+  </section>
+</main>
+
+<script src="vendor/xqwlight/position.js"></script>
+<script src="vendor/xqwlight/search.js"></script>
+<script src="vendor/xqwlight/book.js"></script>
+<script src="src/game.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
