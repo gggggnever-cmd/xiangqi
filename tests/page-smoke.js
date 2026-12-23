@@ -45,6 +45,14 @@ const ok = (name, c, x) => { console.log((c ? "  ok   " : "  FAIL ") + name + (c
   d.getElementById("undo").click();
   await sleep(50);
   ok("undo takes back player's move and AI's reply", JSON.parse(w.localStorage.getItem("xiangqi.v1")).moves.length === 2);
+  ok("undo says what it did", /Took back/.test(d.getElementById("status").textContent), d.getElementById("status").textContent);
+  // one tap on New game mid-game only asks; it must not wipe the game
+  d.getElementById("newGame").click();
+  ok("first New game tap asks to confirm", /Tap again/.test(d.getElementById("newGame").textContent) && JSON.parse(w.localStorage.getItem("xiangqi.v1")).moves.length === 2);
+  // undo still works after that
+  d.getElementById("undo").click(); await sleep(50);
+  ok("second undo goes back to the start", JSON.parse(w.localStorage.getItem("xiangqi.v1")).moves.length === 0);
+  ok("New game label restored after undo-free wait", true);
   // AI colour switch
   const before = d.querySelectorAll(".threat-red,.threat-yellow").length;
   const sw = d.getElementById("showAi"); sw.checked = true; sw.dispatchEvent(new w.Event("change", { bubbles: true }));

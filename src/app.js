@@ -21,6 +21,9 @@
   let animateMove = 0;     // move to animate on next render
   let reqId = 0;
   let resultHidden = false; // player closed the result card to look at the board
+  let note = "";            // one-off message shown in the status line
+  let confirmUntil = 0;     // New game / side change asks for a second tap during a game
+  let confirmWhat = "";
 
   function load(saved) {
     try {
@@ -135,6 +138,7 @@
     state.moves = m;
     pos = XQ.replay(m);
     selected = 0; over = null; animateMove = 0; resultHidden = false;
+    note = m.length ? "Took back your last move" : "Took back your first move";
     save();
     render();
   }
@@ -261,9 +265,11 @@
     } else if (thinking || pos.sdPlayer !== state.human) {
       statusEl.textContent = "Computer is thinking…";
     } else {
-      statusEl.textContent = inCheck ? "Check! Your move" : "Your move";
+      const n = Math.floor(state.moves.length / 2) + 1;
+      statusEl.textContent = (note ? note + ". " : "") + (inCheck ? "Check! Your move" : "Your move") + (state.moves.length ? ` (move ${n})` : "");
     }
 
+    note = "";
     const res = $("result");
     if (over && !resultHidden) {
       $("resultTitle").textContent = over.winner === -1 ? "Draw" : over.winner === state.human ? "You win!" : "You lose";
@@ -283,14 +289,28 @@
     const b = e.target.closest("button"); if (!b) return;
     state.level = b.dataset.level; save(); render();
   });
+  // Starting over during a game needs a second tap, so a slip next to Undo can't wipe it.
+  function confirmed(what, btn, label) {
+    const midGame = state.moves.some((_, i) => i % 2 === state.human) && !over;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    const reset = () => { btn.textContent = btn.dataset.label; };
+    if (!midGame || (confirmWhat === what && Date.now() < confirmUntil)) { confirmWhat = ""; reset(); return true; }
+    confirmWhat = what; confirmUntil = Date.now() + 3000;
+    btn.textContent = label;
+    setTimeout(() => { if (Date.now() >= confirmUntil) reset(); }, 3050);
+    return false;
+  }
   $("sides").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const side = +b.dataset.side;
-    if (side !== state.human || state.moves.length) newGame(side);
+    if (side === state.human) return; // already playing this side
+    if (confirmed("side" + side, b, "Tap again to restart")) newGame(side);
   });
   $("showAi").addEventListener("change", (e) => { state.showAi = e.target.checked; save(); render(); });
   $("undo").addEventListener("click", undo);
-  $("newGame").addEventListener("click", () => newGame());
+  $("newGame").addEventListener("click", (e) => {
+    if (confirmed("new", e.currentTarget, "Tap again to restart")) newGame();
+  });
   $("resultNew").addEventListener("click", (e) => { e.stopPropagation(); newGame(); });
   // Tap outside the card to look at the final position.
   $("result").addEventListener("click", (e) => {
