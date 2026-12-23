@@ -1,5 +1,5 @@
 /* sw.js - offline play once loaded. GPL-3.0-or-later. Bump VERSION on every release. */
-const VERSION = "xiangqi-0.1.3";
+const VERSION = "xiangqi-0.1.4";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "src/style.css", "src/app.js", "src/game.js",
   "src/engine-worker.js", "vendor/xqwlight/position.js", "vendor/xqwlight/search.js",
