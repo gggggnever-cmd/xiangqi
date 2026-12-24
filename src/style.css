@@ -138,6 +138,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
 legend { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg button { flex: 1 1 auto; min-width: 72px; }
+#levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+#levels button { padding: 6px 8px; line-height: 1.15; }
+#levels small { display: block; font-size: 12px; font-weight: 400; opacity: .85; }
 .seg button[aria-pressed="true"] { background: var(--ivory); color: var(--black); border-color: var(--ivory); font-weight: 700; }
 .toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; accent-color: var(--gold); }

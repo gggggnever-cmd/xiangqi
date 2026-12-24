@@ -284,7 +284,7 @@
   }
 
   // ---- controls ----
-  $("levels").innerHTML = XQ.LEVELS.map((l) => `<button data-level="${l.id}">${l.name}</button>`).join("");
+  $("levels").innerHTML = XQ.LEVELS.map((l) => `<button data-level="${l.id}">${l.name}${l.hint ? `<small>${l.hint}</small>` : ""}</button>`).join("");
   $("levels").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     state.level = b.dataset.level; save(); render();

@@ -20,6 +20,9 @@ const PLANS = {
     ["easy", "normal", 6], ["normal", "easy", 6]
   ],
   extra: [
+    ["learner", "random", 4], ["random", "learner", 4],
+    ["veryeasy", "learner", 3], ["learner", "veryeasy", 3],
+    ["veryeasy", "beginner", 2], ["beginner", "veryeasy", 2],
     ["normal", "random", 4], ["random", "normal", 4],
     ["easy", "normal", 3], ["normal", "easy", 3],
     ["beginner", "normal", 2], ["normal", "beginner", 2]
@@ -40,7 +43,7 @@ if (isMainThread) {
   const jobs = [];
   for (const [red, black, n] of PLAN) for (let i = 0; i < n; i++) jobs.push({ id: jobs.length, red, black, maxPlies: MAX_PLIES });
   // Heavy games first so the pool finishes together.
-  const weight = { random: 0, beginner: 1, easy: 2, normal: 3, hard: 4, master: 5 };
+  const weight = { random: 0, learner: 0, veryeasy: 1, beginner: 1, easy: 2, normal: 3, hard: 4, master: 5 };
   jobs.sort((a, b) => (weight[b.red] + weight[b.black]) - (weight[a.red] + weight[a.black]));
   const results = [];
   let next = 0, live = 0;

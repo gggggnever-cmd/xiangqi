@@ -1,5 +1,6 @@
-/* sw.js - offline play once loaded. GPL-3.0-or-later. Bump VERSION on every release. */
-const VERSION = "xiangqi-0.1.5";
+/* sw.js - offline play once loaded. GPL-3.0-or-later. Bump VERSION on every release.
+   Other games share this site (gggggnever-cmd.github.io), so only delete caches named xiangqi-*. */
+const VERSION = "xiangqi-0.2.0";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "src/style.css", "src/app.js", "src/game.js",
   "src/engine-worker.js", "vendor/xqwlight/position.js", "vendor/xqwlight/search.js",
@@ -9,7 +10,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("xiangqi-") && k !== VERSION).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {

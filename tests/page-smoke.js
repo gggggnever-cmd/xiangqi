@@ -23,7 +23,7 @@ const ok = (name, c, x) => { console.log((c ? "  ok   " : "  FAIL ") + name + (c
   ok("no script errors on load", errors.length === 0, errors);
   ok("32 pieces drawn", d.querySelectorAll(".pc").length === 32, d.querySelectorAll(".pc").length);
   ok("status says your move", /Your move/.test(d.getElementById("status").textContent), d.getElementById("status").textContent);
-  ok("5 strength buttons", d.querySelectorAll("#levels button").length === 5);
+  ok("7 strength buttons, easiest marked", d.querySelectorAll("#levels button").length === 7 && /Easiest/.test(d.querySelector("#levels button").textContent));
   // tap red cannon (col 1,row 7), expect hints
   tap(1, 7);
   ok("tapping cannon selects it", d.querySelectorAll(".pc.sel").length === 1);

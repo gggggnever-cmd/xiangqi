@@ -158,8 +158,12 @@ var XQ = (function () {
   // AI levels. `soft`: no new search depth starts after this many ms.
   // `hard`: the search stops mid-depth at this many ms and plays the best
   // move from the last finished depth, so a move never takes much longer.
+  // "learner" plays like someone who has just learned the moves; "slip"
+  // is the share of moves a level plays the learner way instead of searching.
   var LEVELS = [
-    { id: "beginner", name: "Beginner", depth: 2, soft: 200, hard: 600 },
+    { id: "learner", name: "Super easy", hint: "Easiest", learner: true },
+    { id: "veryeasy", name: "Very easy", depth: 1, soft: 150, hard: 400, slip: 0.55 },
+    { id: "beginner", name: "Beginner", depth: 2, soft: 200, hard: 600, slip: 0 },
     { id: "easy", name: "Easy", depth: 3, soft: 300, hard: 900 },
     { id: "normal", name: "Normal", depth: 64, soft: 500, hard: 1500 },
     { id: "hard", name: "Hard", depth: 64, soft: 1500, hard: 4000 },
@@ -223,9 +227,66 @@ var XQ = (function () {
   }
 
   // Runs the engine on a fresh copy of the game. Returns a move (0 if none).
+  // Rough piece values for the learner (soldier is worth more over the river).
+  function pieceValue(pc, sq) {
+    switch (pc & 7) {
+      case PIECE_ROOK: return 9;
+      case PIECE_CANNON: case PIECE_KNIGHT: return 4.5;
+      case PIECE_BISHOP: case PIECE_ADVISOR: return 2;
+      case PIECE_PAWN: return AWAY_HALF(sq, pc & 8 ? 0 : 1) ? 2 : 1;
+      default: return 0;
+    }
+  }
+
+  /*
+   * Super easy: no look-ahead at all, the way a new player moves.
+   * Stockfish weakens its low skill levels by adding random bias to the
+   * scores of weaker candidate moves; a depth-1 engine still grabs every
+   * hanging piece, which is what makes "level 1" bots too hard for new
+   * players. So this level also only notices captures some of the time,
+   * never checks whether its own pieces are attacked, and plays a mate in
+   * one only sometimes. Moves still look natural: it prefers developing
+   * pieces and pushing soldiers, and leaves its general alone.
+   */
+  function learnerMove(pos, rnd) {
+    rnd = rnd || Math.random;
+    var legal = legalMoves(pos);
+    if (!legal.length) return 0;
+    // Like a person: almost always takes back right after a trade, otherwise often misses captures.
+    var n = pos.mvList.length;
+    var justTraded = n > 1 && pos.pcList[n - 1] > 0;
+    var seesCaptures = rnd() < (justTraded ? 0.8 : 0.45);
+    var ownLast = n > 2 ? pos.mvList[n - 2] : 0;
+    var takesMate = rnd() < 0.3;
+    var side = pos.sdPlayer;
+    var best = 0, bestScore = -1e9;
+    for (var i = 0; i < legal.length; i++) {
+      var mv = legal[i], src = SRC(mv), dst = DST(mv);
+      var pc = pos.squares[src], type = pc & 7, target = pos.squares[dst];
+      var score = rnd() * 4;
+      var fromBack = side === 0 ? RANK_Y(src) - RANK_TOP >= 7 : RANK_Y(src) - RANK_TOP <= 2;
+      if (type === PIECE_KING) score -= pos.inCheck() ? 0 : 6;
+      else if (type === PIECE_ADVISOR || type === PIECE_BISHOP) score -= 1;
+      else if (type === PIECE_PAWN) score += SQUARE_FORWARD(src, side) === dst ? 1.5 : 0.5;
+      else score += fromBack ? 2 : 1;
+      if (target && seesCaptures) score += pieceValue(target, dst) * (0.6 + rnd() * 0.6);
+      if (ownLast && src === DST(ownLast) && dst === SRC(ownLast)) score -= 1.5; // don't shuffle back
+      if (takesMate) {
+        pos.makeMove(mv);
+        var mate = pos.isMate();
+        pos.undoMakeMove();
+        if (mate) score += 100;
+      }
+      if (score > bestScore) { bestScore = score; best = mv; }
+    }
+    return best;
+  }
+
+  // Runs the engine on a fresh copy of the game. Returns a move (0 if none).
   function bestMove(moves, levelId, fen) {
     var lv = levelById(levelId);
     var pos = replay(moves, fen);
+    if (lv.learner || (lv.slip && Math.random() < lv.slip)) return learnerMove(pos);
     return timedSearch(pos, lv.depth, lv.soft, lv.hard);
   }
 
@@ -245,7 +306,8 @@ var XQ = (function () {
     sideInCheck: sideInCheck,
     threatMap: threatMap,
     outcome: outcome,
-    bestMove: bestMove
+    bestMove: bestMove,
+    learnerMove: learnerMove
   };
 })();
 
