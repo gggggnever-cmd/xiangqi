@@ -161,7 +161,7 @@ var XQ = (function () {
   // "learner" plays like someone who has just learned the moves; "slip"
   // is the share of moves a level plays the learner way instead of searching.
   var LEVELS = [
-    { id: "learner", name: "Super easy", hint: "Easiest", learner: true },
+    { id: "learner", name: "Aiden mode \u{1F60A}", hint: "Easiest", learner: true },
     { id: "veryeasy", name: "Very easy", depth: 1, soft: 150, hard: 400, slip: 0.55 },
     { id: "beginner", name: "Beginner", depth: 2, soft: 200, hard: 600, slip: 0 },
     { id: "easy", name: "Easy", depth: 3, soft: 300, hard: 900 },
@@ -239,7 +239,7 @@ var XQ = (function () {
   }
 
   /*
-   * Super easy: no look-ahead at all, the way a new player moves.
+   * Easiest level (shown as Aiden mode): no look-ahead at all, the way a new player moves.
    * Stockfish weakens its low skill levels by adding random bias to the
    * scores of weaker candidate moves; a depth-1 engine still grabs every
    * hanging piece, which is what makes "level 1" bots too hard for new
